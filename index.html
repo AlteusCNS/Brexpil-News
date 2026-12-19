@@ -198,6 +198,7 @@
     }
 
     input[type="text"],
+    input[type="url"],
     input[type="file"],
     textarea {
       width: 100%;
@@ -379,7 +380,7 @@
     <div class="menu-blocks" role="tablist">
       <button type="button" class="menu-block-btn active" data-target="panel-rtm" role="tab" aria-selected="true">
         <span class="menu-block-title">RTM</span>
-        <span class="menu-block-sub">Upload video from device, Dr. Name &amp; Speciality</span>
+        <span class="menu-block-sub">Drive link (up to 200 MB+) or small file, Dr. Name &amp; Speciality</span>
       </button>
 
       <button type="button" class="menu-block-btn" data-target="panel-news" role="tab" aria-selected="false">
@@ -395,7 +396,7 @@
     <section id="panel-rtm" class="panel active">
       <div class="panel-header">
         <h1>RTM Video Submission</h1>
-        <p>Select a video from your device and enter doctor details. News fields are not required.</p>
+        <p>Submit a Google Drive video link (recommended for 200 MB+ files) or upload a small file. News fields are not required.</p>
       </div>
 
       <form id="rtmForm">
@@ -416,14 +417,20 @@
           </div>
 
           <div class="field full">
-            <label for="videoFile">Upload Video</label>
-            <input id="videoFile" name="videoFile" type="file" accept="video/*" required />
-            <span class="hint">Direct upload from your device (recommended under 25 MB).</span>
+            <label for="driveUrl">Google Drive Video Link (for 200 MB+ files)</label>
+            <input id="driveUrl" name="driveUrl" type="url" placeholder="https://drive.google.com/file/d/..." />
+            <span class="hint">Upload large videos to Google Drive first and set sharing to Anyone with the link → Viewer.</span>
+          </div>
+
+          <div class="field full">
+            <label for="videoFile">Or Upload Small Video From Device (optional)</label>
+            <input id="videoFile" name="videoFile" type="file" accept="video/*" />
+            <span class="hint">Direct upload is capped at 25 MB; use the Google Drive link above for larger files.</span>
           </div>
         </div>
 
         <div class="actions">
-          <button type="submit" id="rtmSubmitBtn" class="btn-primary">Upload RTM Video</button>
+          <button type="submit" id="rtmSubmitBtn" class="btn-primary">Submit RTM Video</button>
         </div>
         <div id="rtmStatus" class="status-msg"></div>
       </form>
@@ -528,22 +535,31 @@
       const btn = document.getElementById("rtmSubmitBtn");
       const doctor = document.getElementById("drName").value.trim();
       const speciality = document.getElementById("speciality").value.trim();
+      const driveUrl = document.getElementById("driveUrl").value.trim();
       const file = document.getElementById("videoFile").files[0];
 
-      if (!file) {
-        setStatus("rtmStatus", false, "Please choose a video file from your device.");
+      if (!driveUrl && !file) {
+        setStatus("rtmStatus", false, "Paste a Google Drive link or choose a small video file.");
         return;
       }
-      if (file.size > MAX_VIDEO_BYTES) {
-        setStatus("rtmStatus", false, "Video exceeds 25 MB. Please trim or compress the clip and try again.");
-        return;
+
+      let filePayload = null;
+      if (!driveUrl && file) {
+        if (file.size > MAX_VIDEO_BYTES) {
+          setStatus("rtmStatus", false, "Video exceeds 25 MB. Upload to Google Drive and paste the link above.");
+          return;
+        }
+        filePayload = {
+          name: file.name,
+          mimeType: file.type || "video/mp4",
+          base64: await fileToBase64(file)
+        };
       }
 
       btn.disabled = true;
-      btn.textContent = "Uploading...";
+      btn.textContent = driveUrl ? "Saving Link..." : "Uploading...";
 
       try {
-        const base64 = await fileToBase64(file);
         await fetch(SUBMIT_ENDPOINT_URL, {
           method: "POST",
           mode: "no-cors",
@@ -552,20 +568,17 @@
             title: `${doctor} (${speciality})`,
             doctor,
             speciality,
-            file: {
-              name: file.name,
-              mimeType: file.type || "video/mp4",
-              base64
-            }
+            videoUrl: driveUrl,
+            file: filePayload
           })
         });
-        setStatus("rtmStatus", true, "RTM video uploaded.");
+        setStatus("rtmStatus", true, driveUrl ? "RTM Drive link submitted." : "RTM video uploaded.");
         e.target.reset();
       } catch {
-        setStatus("rtmStatus", false, "Upload failed. Check your Apps Script deployment.");
+        setStatus("rtmStatus", false, "Submission failed. Check your Apps Script deployment.");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Upload RTM Video";
+        btn.textContent = "Submit RTM Video";
       }
     });
 
