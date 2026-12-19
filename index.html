@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submission Portal | RTM &amp; Brexpil News Corner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --teal-dark: #11445c;
+      --teal-primary: #175773;
+      --teal-accent: #1f7a9c;
+      --cyan-soft: #e6f4f8;
+      --cyan-tint: #f3fafc;
+      --text-main: #182631;
+      --text-muted: #526675;
+      --border-light: #d5e6ed;
+      --white: #ffffff;
+      --shadow-sm: 0 4px 14px rgba(17, 68, 92, 0.06);
+      --shadow-md: 0 12px 32px rgba(17, 68, 92, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(180deg, #e9f5f9 0%, #f8fbfc 260px);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .inline-brand-logo {
+      display: inline-block;
+      height: 36px;
+      width: auto;
+      vertical-align: middle;
+      object-fit: contain;
+    }
+
+    .division-logo-img {
+      display: inline-block;
+      height: 32px;
+      width: auto;
+      vertical-align: middle;
+      object-fit: contain;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0.75rem 1.5rem;
+    }
+
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--teal-primary);
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1px solid var(--border-light);
+      background: var(--white);
+      padding: 0.45rem 0.85rem;
+      border-radius: 9px;
+    }
+
+    .container {
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem 3.5rem;
+      flex: 1;
+    }
+
+    .menu-blocks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .menu-block-btn {
+      background: var(--white);
+      border: 2px solid var(--border-light);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .menu-block-btn:hover {
+      border-color: var(--teal-accent);
+      transform: translateY(-1px);
+    }
+
+    .menu-block-btn.active {
+      background: linear-gradient(135deg, var(--teal-dark), var(--teal-primary));
+      border-color: var(--teal-dark);
+      color: var(--white);
+      box-shadow: var(--shadow-md);
+    }
+
+    .menu-block-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .menu-block-sub {
+      font-size: 0.83rem;
+      opacity: 0.85;
+    }
+
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: var(--shadow-md);
+      display: none;
+    }
+
+    .panel.active { display: block; }
+
+    .panel-header {
+      margin-bottom: 1.35rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--cyan-soft);
+    }
+
+    .panel-header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--teal-dark);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--teal-dark);
+    }
+
+    input[type="text"],
+    input[type="file"],
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      background: #fbfdfe;
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--teal-dark), var(--teal-accent));
+      color: var(--white);
+      border: none;
+      padding: 0.75rem 1.35rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--cyan-tint);
+      color: var(--teal-dark);
+      border: 1px solid var(--border-light);
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status-msg {
+      margin-top: 1rem;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .status-msg.ok {
+      display: block;
+      background: #e6f6ee;
+      color: #145c38;
+      border: 1px solid #a9dfc2;
+    }
+
+    .status-msg.err {
+      display: block;
+      background: #fdecec;
+      color: #8a1f1f;
+      border: 1px solid #f2b8b8;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(12, 34, 46, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--white);
+      width: 100%;
+      max-width: 640px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-head {
+      background: var(--teal-dark);
+      color: var(--white);
+      padding: 1rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.18);
+      border: none;
+      color: var(--white);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 1.45rem;
+    }
+
+    .news-kicker {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--teal-accent);
+      background: var(--cyan-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.6rem;
+    }
+
+    .news-popup-headline {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--teal-dark);
+      margin-bottom: 0.75rem;
+      line-height: 1.3;
+    }
+
+    .news-popup-body {
+      font-size: 0.96rem;
+      color: var(--text-main);
+      white-space: pre-line;
+    }
+
+    footer {
+      background: var(--teal-dark);
+      color: #d6eaf2;
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 680px) {
+      .menu-blocks, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand-lockup">
+        <img src="https://i.ibb.co/sd4NXv8q/20261214brexpil-VA1-0.png" alt="Brexpil Logo" class="inline-brand-logo" />
+        <img src="https://i.postimg.cc/KYJhQvPd/Alteus-Cilapam.png" alt="Alteus Cilapam" class="division-logo-img" />
+      </a>
+      <a href="index.html" class="back-link">← Back to Microsite</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="menu-blocks" role="tablist">
+      <button type="button" class="menu-block-btn active" data-target="panel-rtm" role="tab" aria-selected="true">
+        <span class="menu-block-title">RTM</span>
+        <span class="menu-block-sub">Upload video from device, Dr. Name &amp; Speciality</span>
+      </button>
+
+      <button type="button" class="menu-block-btn" data-target="panel-news" role="tab" aria-selected="false">
+        <span class="menu-block-title">
+          <img src="https://i.ibb.co/sd4NXv8q/20261214brexpil-VA1-0.png" alt="Brexpil" style="height:22px;width:auto;vertical-align:middle;" />
+          News Corner
+        </span>
+        <span class="menu-block-sub">Headline &amp; News Submission with pop-up view</span>
+      </button>
+    </div>
+
+    <!-- RTM Submission Panel -->
+    <section id="panel-rtm" class="panel active">
+      <div class="panel-header">
+        <h1>RTM Video Submission</h1>
+        <p>Select a video from your device and enter doctor details. News fields are not required.</p>
+      </div>
+
+      <form id="rtmForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="drName">Dr. Name</label>
+            <input id="drName" name="doctor" type="text" placeholder="e.g., Dr. A. Sen" required />
+          </div>
+
+          <div class="field">
+            <label for="speciality">Speciality</label>
+            <input id="speciality" name="speciality" type="text" list="specialityList" placeholder="e.g., Psychiatrist / Neurologist" required />
+            <datalist id="specialityList">
+              <option value="Psychiatrist"></option>
+              <option value="Neurologist"></option>
+              <option value="Consulting Physician"></option>
+            </datalist>
+          </div>
+
+          <div class="field full">
+            <label for="videoFile">Upload Video</label>
+            <input id="videoFile" name="videoFile" type="file" accept="video/*" required />
+            <span class="hint">Direct upload from your device (recommended under 25 MB).</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="rtmSubmitBtn" class="btn-primary">Upload RTM Video</button>
+        </div>
+        <div id="rtmStatus" class="status-msg"></div>
+      </form>
+    </section>
+
+    <!-- Brexpil News Corner Panel -->
+    <section id="panel-news" class="panel">
+      <div class="panel-header">
+        <h1>
+          <img src="https://i.ibb.co/sd4NXv8q/20261214brexpil-VA1-0.png" alt="Brexpil" style="height:28px;width:auto;vertical-align:middle;" />
+          News Corner
+        </h1>
+        <p>Enter a headline and News Submission. Click Pop-up View to preview before submitting.</p>
+      </div>
+
+      <form id="newsForm">
+        <div class="field">
+          <label for="newsHeadline">Headline</label>
+          <input id="newsHeadline" name="headline" type="text" placeholder="Enter news headline..." required />
+        </div>
+
+        <div class="field">
+          <label for="newsSubmission">News Submission</label>
+          <textarea id="newsSubmission" name="submission" placeholder="Write the clinical update or announcement..." required></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="openNewsPopupBtn" class="btn-secondary">Pop-up View</button>
+          <button type="submit" id="newsSubmitBtn" class="btn-primary">Submit News</button>
+        </div>
+        <div id="newsStatus" class="status-msg"></div>
+      </form>
+    </section>
+  </main>
+
+  <div id="newsPopupModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="popupHeadline">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong>Brexpil News Corner — News Submission</strong>
+        <button type="button" id="closeNewsPopupBtn" class="modal-close" aria-label="Close pop-up">&times;</button>
+      </div>
+      <div class="modal-body">
+        <span class="news-kicker">News Submission</span>
+        <h2 id="popupHeadline" class="news-popup-headline"></h2>
+        <div id="popupBody" class="news-popup-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Alteus – Cilapam Division • Submission Portal
+  </footer>
+
+  <script>
+    const SUBMIT_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbymwvdU8PmcsYZ2iUAF80o6MtaKcSJEh7GZ8576rHi9EutCzXGDrPnkAi9FaJWOR-yn/exec";
+    const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+
+    document.querySelectorAll(".menu-block-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".menu-block-btn").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        document.getElementById(btn.dataset.target).classList.add("active");
+      });
+    });
+
+    const newsModal = document.getElementById("newsPopupModal");
+    function openNewsPopup() {
+      const headline = document.getElementById("newsHeadline").value.trim() || "Untitled Headline";
+      const submission = document.getElementById("newsSubmission").value.trim() || "No news submission entered yet.";
+      document.getElementById("popupHeadline").textContent = headline;
+      document.getElementById("popupBody").textContent = submission;
+      newsModal.classList.add("open");
+    }
+
+    document.getElementById("openNewsPopupBtn").addEventListener("click", openNewsPopup);
+    document.getElementById("closeNewsPopupBtn").addEventListener("click", () => newsModal.classList.remove("open"));
+    newsModal.addEventListener("click", (e) => { if (e.target === newsModal) newsModal.classList.remove("open"); });
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setStatus(id, ok, msg) {
+      const el = document.getElementById(id);
+      el.className = `status-msg ${ok ? "ok" : "err"}`;
+      el.textContent = msg;
+    }
+
+    document.getElementById("rtmForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("rtmSubmitBtn");
+      const doctor = document.getElementById("drName").value.trim();
+      const speciality = document.getElementById("speciality").value.trim();
+      const file = document.getElementById("videoFile").files[0];
+
+      if (!file) {
+        setStatus("rtmStatus", false, "Please choose a video file from your device.");
+        return;
+      }
+      if (file.size > MAX_VIDEO_BYTES) {
+        setStatus("rtmStatus", false, "Video exceeds 25 MB. Please trim or compress the clip and try again.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Uploading...";
+
+      try {
+        const base64 = await fileToBase64(file);
+        await fetch(SUBMIT_ENDPOINT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({
+            type: "rtm",
+            title: `${doctor} (${speciality})`,
+            doctor,
+            speciality,
+            file: {
+              name: file.name,
+              mimeType: file.type || "video/mp4",
+              base64
+            }
+          })
+        });
+        setStatus("rtmStatus", true, "RTM video uploaded.");
+        e.target.reset();
+      } catch {
+        setStatus("rtmStatus", false, "Upload failed. Check your Apps Script deployment.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload RTM Video";
+      }
+    });
+
+    document.getElementById("newsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("newsSubmitBtn");
+      const headline = document.getElementById("newsHeadline").value.trim();
+      const submission = document.getElementById("newsSubmission").value.trim();
+
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      try {
+        await fetch(SUBMIT_ENDPOINT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({
+            type: "news",
+            headline,
+            submission,
+            timestamp: new Date().toISOString()
+          })
+        });
+        setStatus("newsStatus", true, "News Submission sent.");
+        e.target.reset();
+      } catch {
+        setStatus("newsStatus", false, "Submission failed. Check your Apps Script deployment.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit News";
+      }
+    });
+  </script>
+</body>
+</html>
