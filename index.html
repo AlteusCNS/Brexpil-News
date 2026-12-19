@@ -485,7 +485,7 @@
   </footer>
 
   <script>
-    const SUBMIT_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbymwvdU8PmcsYZ2iUAF80o6MtaKcSJEh7GZ8576rHi9EutCzXGDrPnkAi9FaJWOR-yn/exec";
+    const SUBMIT_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbwTcLqVJ3rfqD5aFeSliok27P2jJRv1Q303raDUJfI3_-UHh6CBW9iM8mIpJxLLobhJ/exec";
     const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 
     document.querySelectorAll(".menu-block-btn").forEach((btn) => {
@@ -543,17 +543,18 @@
         return;
       }
 
-      let filePayload = null;
+      let fileBase64 = "";
+      let fileName = "";
+      let mimeType = "";
+
       if (!driveUrl && file) {
         if (file.size > MAX_VIDEO_BYTES) {
           setStatus("rtmStatus", false, "Video exceeds 25 MB. Upload to Google Drive and paste the link above.");
           return;
         }
-        filePayload = {
-          name: file.name,
-          mimeType: file.type || "video/mp4",
-          base64: await fileToBase64(file)
-        };
+        fileBase64 = await fileToBase64(file);
+        fileName = file.name;
+        mimeType = file.type || "video/mp4";
       }
 
       btn.disabled = true;
@@ -568,8 +569,11 @@
             title: `${doctor} (${speciality})`,
             doctor,
             speciality,
+            uploadVideo: driveUrl,
             videoUrl: driveUrl,
-            file: filePayload
+            fileBase64,
+            fileName,
+            mimeType
           })
         });
         setStatus("rtmStatus", true, driveUrl ? "RTM Drive link submitted." : "RTM video uploaded.");
@@ -598,6 +602,7 @@
           body: JSON.stringify({
             type: "news",
             headline,
+            newsSubmission: submission,
             submission,
             timestamp: new Date().toISOString()
           })
